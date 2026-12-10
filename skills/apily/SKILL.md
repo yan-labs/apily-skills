@@ -31,7 +31,7 @@ npm i -g @apily/cli
 apily --version
 ```
 
-*(Without global install: prefix any command with `npx --yes --package @apily/cli apily ...`.)*
+*(Without global install: run `npx -y @apily/cli@latest ...`.)*
 
 ### Step 2 — Authenticate (pick one)
 

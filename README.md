@@ -26,7 +26,7 @@ curl -fsSL https://apily.ai/install.sh | sh -s -- --dir ./skills/apily
 ### Option 2 — Via `@apily/cli` (macOS, Linux, Windows — no `curl` or `unzip` required)
 
 ```sh
-npx --yes --package @apily/cli apily skill install
+npx -y @apily/cli@latest skill install
 ```
 
 ### Option 3 — Via `skills` CLI (GitHub)

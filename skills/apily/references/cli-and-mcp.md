@@ -9,7 +9,7 @@ npm i -g @apily/cli
 # or pnpm
 pnpm add -g @apily/cli
 # or zero-install
-npx --yes --package @apily/cli apily --help
+npx -y @apily/cli@latest --help
 ```
 
 ## Authentication Commands
