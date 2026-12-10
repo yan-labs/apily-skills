@@ -77,7 +77,7 @@ curl -fsS https://apily.ai/api/pricing
 apily models --json
 ```
 
-Each entry in `/api/pricing` tells you the exact `model_name`, `supported_endpoint_types` (`openai`, `anthropic`, `gemini`, `image-generation`, `apily-media`), and live rates.
+Each entry in `/api/pricing` tells you the exact `model_name`, `supported_endpoint_types` (`openai`, `anthropic`, `gemini`, `image-generation`, `apily-media`), and live USD rates inside `pricing_display` (`pricing_display.summary.input_per_1m` / `output_per_1m` for token models, or `pricing_display.min_usd` / `tiers[].usd` for media models — ignore legacy `model_ratio` / `model_price` when `billing_mode` is `tiered_expr`).
 
 ### Step 4 — Make Your First Model Call
 

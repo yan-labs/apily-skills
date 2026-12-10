@@ -24,7 +24,7 @@ Credentials are stored in `~/.config/apily/credentials.json` (mode `0600`, overr
 | `apily login --name "CI Bot"` | Sets the credential label shown in the console. |
 | `printf '%s' "$KEY" \| apily login --with-token` | Reads a single `sk-...` or `nap_...` token from stdin, verifies it against Apily, and merges it into `~/.config/apily/credentials.json`. Add `--no-verify` to skip network verification. |
 | `apily login --from-env` | Persists `APILY_API_KEY` / `APILY_ACCESS_TOKEN` from environment variables into `~/.config/apily/credentials.json`. |
-| `apily whoami [--verify] [--json]` | Displays masked credential hints, username, expiry, and (with `--verify`) live key validity & USD balance. Alias: `apily auth status`. |
+| `apily whoami [--verify] [--json]` | Displays masked credential hints, username, expiry, and (with `--verify`) live key validity plus key/account USD balance (works with either `sk-...` or `nap_...`). Alias: `apily auth status`. |
 | `apily logout` | Removes `~/.config/apily/credentials.json`. |
 
 ## MCP Setup Commands

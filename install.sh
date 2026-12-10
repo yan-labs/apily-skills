@@ -89,9 +89,9 @@ download_from_apily() {
 
 download_from_github() {
   GH_BASE="https://raw.githubusercontent.com/yan-labs/apily-skills/main/skills/apily"
-  fetch_file "${GH_BASE}/SKILL.md" "$STAGE_DIR/SKILL.md"
-  fetch_file "${GH_BASE}/references/cli-and-mcp.md" "$STAGE_DIR/references/cli-and-mcp.md"
-  fetch_file "${GH_BASE}/references/api-protocols.md" "$STAGE_DIR/references/api-protocols.md"
+  fetch_file "${GH_BASE}/SKILL.md" "$STAGE_DIR/SKILL.md" &&
+  fetch_file "${GH_BASE}/references/cli-and-mcp.md" "$STAGE_DIR/references/cli-and-mcp.md" &&
+  fetch_file "${GH_BASE}/references/api-protocols.md" "$STAGE_DIR/references/api-protocols.md" &&
   fetch_file "${GH_BASE}/references/billing-and-errors.md" "$STAGE_DIR/references/billing-and-errors.md"
 }
 

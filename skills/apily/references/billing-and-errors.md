@@ -3,7 +3,9 @@
 ## Quota Units & Pricing
 
 - **Currency conversion**: `500,000 quota units = $1.00 USD` (`1 quota = $0.000002`).
-- **Transparent live pricing**: `GET https://apily.ai/api/pricing` (public, no authentication required) returns the exact live pricing for every active model, including tiered token rates, prompt cache read/write rates, and per-image / per-second media rates.
+- **Transparent live pricing**: `GET https://apily.ai/api/pricing` (public, no authentication required) returns the exact live USD pricing for every active model. Read the `pricing_display` object on each model entry (do not rely on legacy `model_ratio` / `model_price` when `billing_mode` is `"tiered_expr"`):
+  - **Token models** (`pricing_display.kind === "matrix"`, `unit: "1m_tokens"`): `pricing_display.summary.input_per_1m`, `output_per_1m`, `cache_read_per_1m`, `cache_write_per_1m` (plus context-length `tiers[]` such as `standard` / `long`).
+  - **Media models** (`pricing_display.kind === "usage"`, e.g. `unit: "image"` or `"second"`): `pricing_display.min_usd` and `pricing_display.tiers[].usd` / `rates`.
 - **Billing**: pay-as-you-go per token or per media unit. No seat fees or markups hidden behind opaque credits.
 
 ---
