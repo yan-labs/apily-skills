@@ -1,0 +1,60 @@
+name: Build & Sync Apily Skill Mirror
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate and build mirror bundle
+        run: |
+          node scripts/build-mirror.mjs dist-mirror
+          test -s dist-mirror/skill.md
+          test -s dist-mirror/install.sh
+          test -s dist-mirror/skills/apily.zip
+          test -s dist-mirror/skills/apily/manifest.json
+          sh -n install.sh
+      - name: Check zip structure
+        run: |
+          python3 -c "import zipfile; z=zipfile.ZipFile('dist-mirror/skills/apily.zip'); names=z.namelist(); print('\n'.join(names)); assert 'apily/SKILL.md' in names"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apily-skill-mirror
+          path: dist-mirror/
+
+  sync-apily-mirror:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build-and-validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Publish mirror to apily.ai (when deploy secrets are configured)
+        env:
+          APILY_MIRROR_HOST: ${{ secrets.APILY_MIRROR_HOST }}
+          APILY_MIRROR_SSH_KEY_RAW: ${{ secrets.APILY_MIRROR_SSH_KEY }}
+          APILY_MIRROR_KNOWN_HOSTS_RAW: ${{ secrets.APILY_MIRROR_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$APILY_MIRROR_HOST" ] || [ -z "$APILY_MIRROR_SSH_KEY_RAW" ] || [ -z "$APILY_MIRROR_KNOWN_HOSTS_RAW" ]; then
+            echo "Mirror deploy secrets not configured; skipping remote sync."
+            exit 0
+          fi
+          umask 077
+          printf '%s\n' "$APILY_MIRROR_SSH_KEY_RAW" > "$RUNNER_TEMP/mirror_key"
+          printf '%s\n' "$APILY_MIRROR_KNOWN_HOSTS_RAW" > "$RUNNER_TEMP/known_hosts"
+          APILY_MIRROR_SSH_KEY="$RUNNER_TEMP/mirror_key" \
+          APILY_MIRROR_KNOWN_HOSTS="$RUNNER_TEMP/known_hosts" \
+          bash scripts/publish-mirror.sh
