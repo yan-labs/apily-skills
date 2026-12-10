@@ -16,7 +16,7 @@
 curl -fsSL https://apily.ai/install.sh | sh
 ```
 
-Указать конкретный клиент (`claude`, `codex`, `cursor`, `antigravity`, `all`) или свою папку:
+Указать конкретный клиент (`claude`, `codex`, `cursor`, `agy`, `antigravity`, `all`) или свою папку:
 
 ```sh
 curl -fsSL https://apily.ai/install.sh | sh -s -- --client claude
@@ -53,7 +53,7 @@ npm i -g @apily/cli
 apily login
 
 # 3. Подключите MCP к агенту (использует сохранённые учётные данные без копирования ключей)
-apily mcp install --client claude   # или cursor | codex | antigravity | windsurf | zed
+apily mcp install --client claude   # или cursor | codex | agy | antigravity | windsurf | zed
 
 # 4. Проверьте актуальные модели и выполните первый запрос
 apily pricing --json

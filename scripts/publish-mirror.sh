@@ -27,7 +27,7 @@ SSH_OPTS=(
 
 TAR_STAGE="$(mktemp "${TMPDIR:-/tmp}/apily-mirror.XXXXXX.tar.gz")"
 trap 'rm -f "${TAR_STAGE}"' EXIT
-tar -C "${DIST_DIR}" -czf "${TAR_STAGE}" .
+COPYFILE_DISABLE=1 tar -C "${DIST_DIR}" -czf "${TAR_STAGE}" .
 
 ssh "${SSH_OPTS[@]}" "${APILY_MIRROR_HOST}" "
   set -euo pipefail

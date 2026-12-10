@@ -112,10 +112,11 @@ One command configures `apily-mcp` and reuses `~/.config/apily/credentials.json`
 apily mcp install --client claude       # Claude Code (~/.claude.json)
 apily mcp install --client cursor       # Cursor (~/.cursor/mcp.json)
 apily mcp install --client codex        # Codex CLI (~/.codex/config.toml)
-apily mcp install --client antigravity  # Antigravity (~/.gemini/antigravity/mcp_config.json)
+apily mcp install --client agy          # Antigravity CLI (~/.gemini/config/mcp_config.json)
+apily mcp install --client antigravity  # Antigravity IDE (~/.gemini/antigravity/mcp_config.json)
 ```
 
-Supported `--client` values: `claude`, `claude-code`, `claude-desktop`, `cursor`, `codex`, `windsurf`, `zed`, `vscode`, `opencode`, `antigravity`, `agy`, `cline`, `roo`.
+Supported `--client` values: `claude`, `claude-code`, `claude-desktop`, `cursor`, `codex`, `windsurf`, `zed`, `vscode`, `opencode`, `agy` (Antigravity CLI), `antigravity` (Antigravity IDE), `cline`, `roo`. Existing file permissions (e.g. `0600`) and dotfiles symlinks are preserved.
 
 ---
 

@@ -16,7 +16,7 @@ Give your AI coding agent (Claude Code, Codex, Cursor, Antigravity, OpenCode, Wi
 curl -fsSL https://apily.ai/install.sh | sh
 ```
 
-Target a specific client (`claude`, `codex`, `cursor`, `antigravity`, `all`) or custom directory:
+Target a specific client (`claude`, `codex`, `cursor`, `agy`, `antigravity`, `all`) or custom directory:
 
 ```sh
 curl -fsSL https://apily.ai/install.sh | sh -s -- --client claude
@@ -53,7 +53,7 @@ npm i -g @apily/cli
 apily login
 
 # 3. Connect MCP to your agent (reuses saved credentials — no key copying)
-apily mcp install --client claude   # or cursor | codex | antigravity | windsurf | zed
+apily mcp install --client claude   # or cursor | codex | agy | antigravity | windsurf | zed
 
 # 4. Discover live models & run your first call
 apily pricing --json

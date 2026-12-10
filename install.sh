@@ -35,7 +35,7 @@ while [ "$#" -gt 0 ]; do
 Apily Agent Skill Installer
 
 Options:
-  --client <auto|all|claude|codex|cursor|agents|antigravity>
+  --client <auto|all|claude|codex|cursor|agents|agy|antigravity>
   --dir <path>            Install directly into a custom directory
   --source <apily|github> Download source (default: apily)
   --base-url <url>        Override base URL (default: https://apily.ai)
@@ -135,12 +135,14 @@ else
       add_target "${HOME}/.agents/skills/apily"
       [ -d "${HOME}/.codex" ] && add_target "${HOME}/.codex/skills/apily"
       [ -d "${HOME}/.cursor" ] && add_target "${HOME}/.cursor/skills/apily"
+      [ -d "${HOME}/.gemini/config" ] && add_target "${HOME}/.gemini/config/skills/apily"
       ;;
     all)
       add_target "${HOME}/.claude/skills/apily"
       add_target "${HOME}/.agents/skills/apily"
       add_target "${HOME}/.codex/skills/apily"
       add_target "${HOME}/.cursor/skills/apily"
+      add_target "${HOME}/.gemini/config/skills/apily"
       ;;
     claude|claude-code)
       add_target "${HOME}/.claude/skills/apily"
@@ -151,7 +153,11 @@ else
     cursor)
       add_target "${HOME}/.cursor/skills/apily"
       ;;
-    agents|antigravity|agy)
+    agy)
+      add_target "${HOME}/.gemini/config/skills/apily"
+      add_target "${HOME}/.agents/skills/apily"
+      ;;
+    agents|antigravity)
       add_target "${HOME}/.agents/skills/apily"
       ;;
     *)
@@ -174,4 +180,4 @@ echo ""
 echo "Next steps:"
 echo "  1. npm i -g @apily/cli"
 echo "  2. apily login"
-echo "  3. apily mcp install --client claude   # or cursor / codex / antigravity"
+echo "  3. apily mcp install --client claude   # or cursor / codex / agy / antigravity"

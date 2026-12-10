@@ -48,8 +48,11 @@ Supported `--client` targets:
 - `zed` (`~/.config/zed/settings.json`)
 - `vscode` (`.vscode/mcp.json` or user `mcp.json`)
 - `opencode` (`~/.config/opencode/opencode.json`)
-- `antigravity` / `agy` (`~/.gemini/antigravity/mcp_config.json`)
+- `agy` (Antigravity CLI: `~/.gemini/config/mcp_config.json`)
+- `antigravity` (Antigravity IDE: `~/.gemini/antigravity/mcp_config.json`)
 - `cline`, `roo`
+
+Existing file permissions (such as `0600`) and dotfiles symlinks are preserved. `CLAUDE_CONFIG_DIR` and `CODEX_HOME` environment overrides are respected automatically.
 
 ### Running `apily-mcp` Directly
 
@@ -68,6 +71,7 @@ Supported `--client` targets:
 apily skill install --client claude      # ~/.claude/skills/apily
 apily skill install --client codex       # ~/.codex/skills/apily
 apily skill install --client cursor      # ~/.cursor/skills/apily
+apily skill install --client agy         # ~/.gemini/config/skills/apily + ~/.agents/skills/apily
 apily skill install --client antigravity # ~/.agents/skills/apily
 apily skill install                      # installs to ~/.agents/skills/apily and ~/.claude/skills/apily
 apily skill install --dir ./skills/apily # custom directory
@@ -105,8 +109,9 @@ apily image --body '{"model":"gpt-image-2.6","prompt":"Minimalist ink sketch of 
 apily model_request --method POST --path /v1/tasks/apily-media --body '{"model":"flux-2-pro","prompt":"Sunset over mountains"}'
 apily model_request --method GET  --path /v1/tasks/TASK_ID
 
-# Speech (returns base64 audio)
-apily speech --body '{"model":"gemini-3.8-flash-tts","input":"Hello from Apily."}'
+# Text-to-speech via Gemini native or async apily-media (e.g. eleven-v4)
+apily generate --id gemini-3.8-flash-tts --body '{"contents":[{"parts":[{"text":"Hello from Apily."}]}],"generationConfig":{"responseModalities":["AUDIO"]}}'
+apily model_request --method POST --path /v1/tasks/apily-media --body '{"model":"eleven-v4","text":"Hello from Apily."}'
 
 # WebSocket sessions (responses_ws / realtime_ws)
 apily responses_ws --body '{"events":[{"type":"response.create","model":"gpt-6.2-sol","input":"Hi"}],"until":"response.completed"}'
