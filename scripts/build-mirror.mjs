@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url'
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const skillSrc = join(repoRoot, 'skills', 'apily')
 const outDir = resolve(process.argv[2] || join(repoRoot, 'dist-mirror'))
-const version = process.env.APILY_SKILL_VERSION || '1.0.0'
+const version = process.env.APILY_SKILL_VERSION || '1.1.0'
 
 function walk(dir, base = dir) {
   const results = []
