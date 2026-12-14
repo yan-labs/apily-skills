@@ -37,7 +37,7 @@
 
 Send the `Apily-Max-Cost-USD` HTTP header to cap the total Apily charge for a single request in USD:
 
-- Format: a single positive USD decimal with up to 6 decimal places (for example `Apily-Max-Cost-USD: 0.050000` or `0.05`). Invalid or non-positive values (including `0`, negative numbers, scientific notation, duplicate headers, or more than 6 decimal places), as well as endpoints or models without a provable upper cost bound, return `HTTP 400` (`invalid_request_error` / `unsupported_cost_limit`).
+- Format: a single positive USD decimal with up to 6 decimal places (for example `Apily-Max-Cost-USD: 0.050000` or `0.05`). Empty, blank, invalid, or non-positive values (including `0`, negative numbers, scientific notation, duplicate headers, or more than 6 decimal places), as well as endpoints or models without a provable upper cost bound, return `HTTP 400` (`invalid_request_error` / `unsupported_cost_limit`).
 - Behavior: if the foreseen worst-case cost exceeds `Apily-Max-Cost-USD`, the gateway rejects the call before execution (`HTTP 402`, `request_cost_limit_exceeded`, `billing.cost: "0.000000"`). If output already started and incremental cost reaches the cap, the stream stops and settles only the generated portion.
 
 ```sh
@@ -175,7 +175,7 @@ apily alert_set --confirm --body '{"notify_type":"email","quota_warning_threshol
 
 | HTTP Status | Meaning | Action |
 |---|---|---|
-| `400 Bad Request` | Invalid JSON, missing field, invalid/non-positive or unsupported `Apily-Max-Cost-USD` (`invalid_request_error` / `unsupported_cost_limit`), or `source_unreadable`. | Fix the request or header; **do not retry** unchanged. |
+| `400 Bad Request` | Invalid JSON, missing field, empty, blank, invalid/non-positive, or unsupported `Apily-Max-Cost-USD` (`invalid_request_error` / `unsupported_cost_limit`), or `source_unreadable`. | Fix the request or header; **do not retry** unchanged. |
 | `401 Unauthorized` | Missing, malformed, expired, or revoked `sk-...` / `nap_...` credential. | Re-run `apily login` or verify with `apily whoami --verify`. |
 | `402 Payment Required` | `credit_balance_exhausted`, `api_key_spend_limit_exceeded`, or `request_cost_limit_exceeded`. | Top up at `https://app.apily.ai/wallet`, raise key cap at `https://app.apily.ai/keys`, or increase `Apily-Max-Cost-USD`. Do not auto-retry. |
 | `403 Forbidden` | Model not in `model_limits`, IP not in `allow_ips`, PAT missing scope, or legacy key quota error (`insufficient_user_quota` / `pre_consume_token_quota_failed`). | Check key restrictions or legacy key balance/quota in `https://app.apily.ai/keys` and `https://app.apily.ai/wallet`. |
