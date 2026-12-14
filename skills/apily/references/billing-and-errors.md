@@ -37,8 +37,7 @@
 
 Send the `Apily-Max-Cost-USD` HTTP header to cap the total Apily charge for a single request in USD:
 
-- Format: a single non-negative decimal with up to 6 decimal places (for example `Apily-Max-Cost-USD: 0.050000` or `0.05`). `0` permits only provably free requests. Negative numbers, scientific notation, duplicate headers, or more than 6 decimal places return `HTTP 400` (`invalid_request_error` / `invalid_request_cost_limit`).
-- Endpoints or models without a provable upper cost bound reject hard-capped requests with `HTTP 400` (`unsupported_cost_limit`).
+- Format: a single positive USD decimal with up to 6 decimal places (for example `Apily-Max-Cost-USD: 0.050000` or `0.05`). Invalid or non-positive values (including `0`, negative numbers, scientific notation, duplicate headers, or more than 6 decimal places), as well as endpoints or models without a provable upper cost bound, return `HTTP 400` (`invalid_request_error` / `unsupported_cost_limit`).
 - Behavior: if the foreseen worst-case cost exceeds `Apily-Max-Cost-USD`, the gateway rejects the call before execution (`HTTP 402`, `request_cost_limit_exceeded`, `billing.cost: "0.000000"`). If output already started and incremental cost reaches the cap, the stream stops and settles only the generated portion.
 
 ```sh
@@ -68,7 +67,7 @@ Always branch on `error.code` (never parse `error.message`). Do not auto-retry `
 |---|---|---|---|---|
 | Account balance exhausted | `credit_balance_exhausted` | `Insufficient account balance.` | `account` | Top up balance at `https://app.apily.ai/wallet`. |
 | API key spend limit reached | `api_key_spend_limit_exceeded` | `Insufficient API key balance.` | `api_key` | Raise the key's spend cap at `https://app.apily.ai/keys`. |
-| Request budget exceeded | `request_cost_limit_exceeded` | `Insufficient request budget.` | `request` (or `end_user`) | Increase `Apily-Max-Cost-USD` (`--max-cost-usd`) or omit the cap. |
+| Request budget exceeded | `request_cost_limit_exceeded` | `Insufficient request budget.` | `request` | Increase `Apily-Max-Cost-USD` (`--max-cost-usd`) or omit the cap. |
 
 When multiple limits trigger together, priority is `account`, then `api_key`, then `request`.
 
@@ -94,11 +93,13 @@ Pre-flight 402 example (`billing.cost` is `"0.000000"`):
 
 ## Mid-Stream Interruption Events (After HTTP 200)
 
-Once HTTP 200 headers are sent, the gateway cannot change the HTTP status code. If balance, key limit, per-request budget, rate limit, or service availability interrupts a stream, Apily sends a protocol-native terminal error event with partial settlement inside `error.billing` and closes the connection:
+The structured mid-stream error format below applies only to keys on the new real-time billing protocol. Legacy keys retain their original stream-end behavior.
+
+Once HTTP 200 headers are sent, the gateway cannot change the HTTP status code. If balance, key limit, per-request budget, rate limit, or service availability interrupts a stream on a new-protocol key, Apily sends a protocol-native terminal error event with partial settlement inside `error.billing` and closes the connection:
 
 ### Chat Completions (`POST /v1/chat/completions`)
 
-Sends one `data:` event with top-level `error` and `choices[0].finish_reason: "error"`, then closes the stream without `[DONE]`:
+On new-protocol keys, sends one `data:` event with top-level `error` and `choices[0].finish_reason: "error"`, then closes the stream without `[DONE]` (legacy keys retain their original stream-end behavior):
 
 ```text
 data: {"id":"chatcmpl-demo","object":"chat.completion.chunk","created":1800000000,"model":"gpt-6.2-sol","choices":[{"index":0,"delta":{},"finish_reason":"error"}],"error":{"type":"insufficient_quota","code":"request_cost_limit_exceeded","param":null,"message":"Insufficient request budget.","metadata":{"limit_source":"request"},"billing":{"request_id":"req_demo","status":"settled","currency":"USD","cost":"0.001200"}}}
@@ -174,7 +175,7 @@ apily alert_set --confirm --body '{"notify_type":"email","quota_warning_threshol
 
 | HTTP Status | Meaning | Action |
 |---|---|---|
-| `400 Bad Request` | Invalid JSON, missing field, invalid `Apily-Max-Cost-USD` (`invalid_request_cost_limit`), `unsupported_cost_limit`, or `source_unreadable`. | Fix the request or header; **do not retry** unchanged. |
+| `400 Bad Request` | Invalid JSON, missing field, invalid/non-positive or unsupported `Apily-Max-Cost-USD` (`invalid_request_error` / `unsupported_cost_limit`), or `source_unreadable`. | Fix the request or header; **do not retry** unchanged. |
 | `401 Unauthorized` | Missing, malformed, expired, or revoked `sk-...` / `nap_...` credential. | Re-run `apily login` or verify with `apily whoami --verify`. |
 | `402 Payment Required` | `credit_balance_exhausted`, `api_key_spend_limit_exceeded`, or `request_cost_limit_exceeded`. | Top up at `https://app.apily.ai/wallet`, raise key cap at `https://app.apily.ai/keys`, or increase `Apily-Max-Cost-USD`. Do not auto-retry. |
 | `403 Forbidden` | Model not in `model_limits`, IP not in `allow_ips`, PAT missing scope, or legacy key quota error (`insufficient_user_quota` / `pre_consume_token_quota_failed`). | Check key restrictions or legacy key balance/quota in `https://app.apily.ai/keys` and `https://app.apily.ai/wallet`. |
