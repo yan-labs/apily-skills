@@ -81,7 +81,7 @@ Downloads directly from `https://apily.ai/skills/apily/` with SHA-256 verificati
 
 ## Common CLI Operations
 
-Pass `--json` for compact machine-readable output. All account **write** operations require `--confirm` (or `confirm: true` in MCP).
+Pass `--json` for compact machine-readable output. Pass `--max-cost-usd <USD>` (MCP parameter `max_cost_usd`) on model calls to send `Apily-Max-Cost-USD`. Without `--json`, successful calls print the settled cost and `request_id` to `stderr` while keeping `stdout` valid JSON. On `HTTP 402`, `429`, `503`, or mid-stream cutoff errors, both CLI and MCP surface actionable hints (`https://app.apily.ai/wallet`, `https://app.apily.ai/keys`, or `--max-cost-usd` guidance) along with partial `billing` receipts. All account **write** operations require `--confirm` (or `confirm: true` in MCP).
 
 ### Model Calls (requires `sk-...` API key)
 
@@ -90,8 +90,11 @@ Pass `--json` for compact machine-readable output. All account **write** operati
 apily models --json
 apily model --id gpt-6.2-sol
 
-# Chat completions (OpenAI-compatible)
-apily chat --body '{"model":"gpt-6.2-sol","messages":[{"role":"user","content":"Hello"}]}'
+# Chat completions (OpenAI-compatible) with optional per-request spend cap
+apily chat --max-cost-usd 0.05 --body '{"model":"gpt-6.2-sol","messages":[{"role":"user","content":"Hello"}]}'
+
+# Reconcile actual charge and status by x-request-id
+apily generation --query '{"id":"req_demo"}'
 
 # OpenAI Responses API
 apily responses --body '{"model":"gpt-6.2-sol","input":"Summarize REST vs RPC in 2 lines."}'

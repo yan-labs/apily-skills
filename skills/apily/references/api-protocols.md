@@ -2,6 +2,7 @@
 
 Base URL: **`https://apily.ai`**
 Authentication for all model endpoints: `Authorization: Bearer sk-...` (Anthropic endpoints also accept `x-api-key: sk-...`; Gemini endpoints also accept `x-goog-api-key: sk-...`).
+Optional per-request spend cap header on model calls: `Apily-Max-Cost-USD: 0.050000` (positive USD decimal, up to 6 decimal places). Every response includes `x-request-id` matching `billing.request_id`; reconcile settled charges with `GET /v1/generation?id=<request_id>`. See [Billing, Balance & Error Handling](billing-and-errors.md) for `HTTP 402` error codes and mid-stream cutoff frames.
 
 Always check `GET https://apily.ai/api/pricing` (public) or `GET https://apily.ai/v1/models` (authenticated) to confirm which `supported_endpoint_types` a model supports before calling it.
 
